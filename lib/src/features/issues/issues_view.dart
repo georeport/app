@@ -92,7 +92,9 @@ class _IssuesViewState extends ConsumerState<IssuesView> {
           children: [
             if (currentUser != null || mapControls)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                // The map button has 4 of its own space on every side. Leaving
+                // it out here gives the filter labels room for one line.
+                padding: EdgeInsets.fromLTRB(16, 8, mapControls ? 12 : 16, 4),
                 child: Row(
                   children: [
                     if (currentUser != null)
@@ -124,7 +126,7 @@ class _IssuesViewState extends ConsumerState<IssuesView> {
                     else
                       const Spacer(),
                     if (mapControls) ...[
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 4),
                       IconButton.outlined(
                         icon: const Icon(Icons.tune),
                         tooltip: l10n.mapControlsTooltip,
