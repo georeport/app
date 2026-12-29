@@ -7,19 +7,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:georeport/src/connections/connection_manager.dart';
 import 'package:georeport/src/connections/connection_store.dart';
+import 'package:georeport/src/errors/failure.dart';
 import 'package:georeport/src/storage/documents.dart';
 import 'package:georeport/src/storage/ios_storage.dart';
-
-class _FailingStorage extends IosStorage {
-  _FailingStorage(this.folder);
-
-  final Directory folder;
-  bool fails = true;
-
-  @override
-  Future<Directory> open() async =>
-      fails ? throw const FileSystemException('full') : folder;
-}
 
 void main() {
   final messenger =
@@ -35,10 +25,16 @@ void main() {
   PlatformException? deleteError;
   PlatformException? excludeError;
 
+  /// How often the folder cannot be looked up before it works.
+  late int failures;
+  late List<Duration> waits;
+
   setUp(() {
     support = Directory.systemTemp.createTempSync('ios-storage');
     folder = Directory('${support.path}/georeport');
     steps = [];
+    waits = [];
+    failures = 0;
     deleteError = excludeError = null;
     messenger.setMockMethodCallHandler(storageChannel, (call) async {
       steps.add('${call.method} ${call.arguments}');
@@ -58,7 +54,9 @@ void main() {
 
   /// One start of the app.
   IosStorage start() => IosStorage(
-    supportDirectory: () async => support,
+    wait: (delay) async => waits.add(delay),
+    supportDirectory: () async =>
+        failures-- > 0 ? throw const FileSystemException('not now') : support,
     deleteSignIns: () async {
       steps.add('delete sign-ins, folder there: ${folder.existsSync()}');
       if (deleteError case final error?) {
@@ -107,43 +105,44 @@ void main() {
     expect(folder.existsSync(), isTrue);
   });
 
-  testWidgets('files work again without a restart after failures', (
-    tester,
-  ) async {
-    final storage = _FailingStorage(support);
-    final container = ProviderContainer(
-      overrides: [iosStorageProvider.overrideWithValue(storage)],
-    );
-    addTearDown(container.dispose);
-    // Something that keeps its files there, as the outbox does.
-    final files = FutureProvider(
-      retry: (_, _) => null,
-      (ref) async =>
-          (await ref.watch(documentsDirectoryProvider.future)).listSync(),
-    );
-    container.listen(files, (_, _) {});
-    await tester.pump(const Duration(minutes: 1));
-    expect(container.read(files).error, isA<FileSystemException>());
-
-    storage.fails = false;
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pump();
-    expect(container.read(files).value, isEmpty);
+  test('waits out a short failure', () async {
+    failures = 3;
+    expect((await start().open()).path, folder.path);
+    expect(waits, hasLength(3));
   });
 
-  testWidgets('a failure is reported to who asks once, without waiting', (
-    tester,
-  ) async {
+  test('names a refusal of the device a storage error', () {
+    expect(
+      Failure.of(const IosStorageException('locked')).kind,
+      FailureKind.storage,
+    );
+  });
+
+  test('a failure at the start does not hide the saved servers', () async {
+    messenger.setMockMethodCallHandler(
+      keychain,
+      (call) async =>
+          (call.arguments as Map)['key'] == 'georeport.connections' &&
+              call.method == 'read'
+          ? '[{"id":"a","label":"A","base_url":"https://a.example.org"}]'
+          : null,
+    );
+    // The folder is there already: this is not a new installation.
+    folder.createSync();
+    failures = 3;
     final container = ProviderContainer(
-      overrides: [
-        iosStorageProvider.overrideWithValue(_FailingStorage(support)),
-      ],
+      retry: (_, _) => null,
+      overrides: [iosStorageProvider.overrideWithValue(start())],
     );
-    await expectLater(
-      container.read(documentsDirectoryProvider.future),
-      throwsA(isA<FileSystemException>()),
+    addTearDown(container.dispose);
+
+    final state = await container.read(connectionManagerProvider.future);
+
+    expect(state.connections, hasLength(1));
+    expect(
+      (await container.read(documentsDirectoryProvider.future)).path,
+      folder.path,
     );
-    container.dispose();
   });
 
   test('deletes from the real secure storage before the first read', () async {
@@ -154,6 +153,11 @@ void main() {
     final storage = IosStorage(supportDirectory: () async => support);
     await SecureSecretStore(ready: storage.open).read('a');
     expect(steps, ['deleteAll', exclude, 'read']);
+  });
+
+  test('works on without the native part', () async {
+    messenger.setMockMethodCallHandler(storageChannel, null);
+    expect((await start().open()).path, folder.path);
   });
 
   test('works on when iOS refuses to exclude the folder', () async {
