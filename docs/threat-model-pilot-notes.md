@@ -101,7 +101,7 @@ they describe the code of the first model.
 |---|---|
 | 1 to 7, 10, 11, 14 to 18, 20 to 22 | fixed, with tests where the code can be tested without a device |
 | 19 | the draft is checked again right before the create request; a discard after that point cannot be undone, and the app says so |
-| 8 | open: iOS backups. Decide before an App Store release (Q15) |
+| 8 | fixed: on iOS the files are marked to stay out of backups, credentials are bound to the device, and a new installation deletes old ones (Q15). The mark is a request to iOS, not a guarantee. The model still describes the state before |
 | 9 | open: repository rulesets, a setting for the maintainer (Q19) |
 | 12, 13 | accepted limits, disclaimed in the model (Q17, Q18) |
 

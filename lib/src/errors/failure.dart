@@ -14,6 +14,7 @@ import '../auth/token_endpoint.dart';
 import '../connections/connection_gate.dart';
 import '../connections/connection_sessions.dart';
 import '../connections/connection_store.dart';
+import '../storage/ios_storage.dart';
 
 /// What can go wrong with a request, as far as the user is concerned. The
 /// names are stored with unsent reports, so they must not change.
@@ -109,7 +110,8 @@ class Failure {
       UnusableAnswerError() => const Failure(FailureKind.unusableAnswer),
       NotConnectedError() => const Failure(FailureKind.notConnected),
       FileSystemException() ||
-      SecretStoreException() => const Failure(FailureKind.storage),
+      SecretStoreException() ||
+      IosStorageException() => const Failure(FailureKind.storage),
       OtherAccountException() => const Failure(FailureKind.otherAccount),
       SessionReplacedException() || ConnectionRemovedException() =>
         const Failure(FailureKind.connectionReplaced),

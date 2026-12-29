@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'connection.dart';
@@ -14,10 +13,17 @@ abstract interface class SecretStore {
 }
 
 class SecureSecretStore implements SecretStore {
-  SecureSecretStore([FlutterSecureStorage? storage])
-    : _storage = storage ?? const FlutterSecureStorage();
+  /// Every access waits for `ready` first.
+  SecureSecretStore({this._ready});
 
-  final FlutterSecureStorage _storage;
+  final Future<void> Function()? _ready;
+
+  static const _storage = FlutterSecureStorage(
+    // Not in backups that can be restored on another phone.
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.unlocked_this_device,
+    ),
+  );
 
   @override
   Future<String?> read(String key) => _guard(() => _storage.read(key: key));
@@ -29,10 +35,11 @@ class SecureSecretStore implements SecretStore {
   @override
   Future<void> delete(String key) => _guard(() => _storage.delete(key: key));
 
-  static Future<T> _guard<T>(Future<T> Function() action) async {
+  Future<T> _guard<T>(Future<T> Function() action) async {
     try {
+      await _ready?.call();
       return await action();
-    } on PlatformException catch (error) {
+    } on Exception catch (error) {
       throw SecretStoreException('$error');
     }
   }
@@ -52,8 +59,8 @@ class SecretStoreException implements Exception {
 /// per-connection secret payloads. Everything lives in secure storage: the
 /// list itself is not secret, but one store keeps the two together.
 ///
-/// On iOS the Keychain can outlive the app: reinstalling may bring back the
-/// saved connections and their credentials.
+/// On iOS the Keychain outlives the app. `IosStorage` deletes what an earlier
+/// installation left there.
 class ConnectionStore {
   ConnectionStore(this._store);
 

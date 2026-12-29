@@ -25,7 +25,9 @@ import 'http_allowed_provider.dart';
 
 export 'active_connection.dart';
 
-final secretStoreProvider = Provider<SecretStore>((ref) => SecureSecretStore());
+final secretStoreProvider = Provider<SecretStore>(
+  (ref) => SecureSecretStore(ready: ref.watch(iosStorageProvider)?.open),
+);
 
 final oauthFlowProvider = Provider<OAuthFlow>((ref) => OAuthFlow());
 
