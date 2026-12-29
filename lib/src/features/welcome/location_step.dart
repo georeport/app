@@ -5,8 +5,10 @@ import '../../../l10n/generated/app_localizations.dart';
 import '../settings/location_permission.dart';
 import 'step_frame.dart';
 
-/// Says what the location is for before the system asks. Optional: the app
-/// works without it, and the settings offer it again.
+/// Says what the location is for before the system asks. The answer is given
+/// there: Apple wants one button here that leads to the system's question, and
+/// neither "Allow" nor a way around it. The app works without the permission,
+/// and the settings offer it again.
 class LocationStep extends ConsumerStatefulWidget {
   const LocationStep({required this.onDone, super.key});
 
@@ -19,7 +21,7 @@ class LocationStep extends ConsumerStatefulWidget {
 class _LocationStepState extends ConsumerState<LocationStep> {
   var _asking = false;
 
-  Future<void> _allow() async {
+  Future<void> _continue() async {
     setState(() => _asking = true);
     try {
       await ref.read(locationPermissionServiceProvider).request();
@@ -40,13 +42,8 @@ class _LocationStepState extends ConsumerState<LocationStep> {
       title: l10n.locationStepTitle,
       actions: [
         FilledButton(
-          onPressed: _asking ? null : _allow,
-          child: Text(l10n.settingsPermissionAllow),
-        ),
-        const SizedBox(height: 8),
-        TextButton(
-          onPressed: _asking ? null : widget.onDone,
-          child: Text(l10n.locationStepSkip),
+          onPressed: _asking ? null : _continue,
+          child: Text(l10n.locationStepContinue),
         ),
       ],
       children: [

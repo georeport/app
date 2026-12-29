@@ -69,24 +69,30 @@ void main() {
     expect(find.text('Use your location?'), findsOneWidget);
   });
 
-  testWidgets('"Not now" opens the app without asking the system', (
+  testWidgets('the location step has one button, which asks the system', (
     tester,
   ) async {
     await pump(tester, FakeTermsStore());
     await tester.tap(accept);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Not now'));
+    expect(find.bySubtype<ButtonStyleButton>(), findsOneWidget);
+    expect(location.requests, 0);
+
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
+    expect(location.requests, 1);
     expect(app, findsOneWidget);
-    expect(location.requests, 0);
   });
 
-  testWidgets('"Allow" asks the system once and opens the app', (tester) async {
+  testWidgets('a failing system question does not block the app', (
+    tester,
+  ) async {
+    location = _FakeLocation(LocationPermissionState.askable, fails: true);
     await pump(tester, FakeTermsStore());
     await tester.tap(accept);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Allow'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     expect(location.requests, 1);
@@ -148,14 +154,20 @@ void main() {
 }
 
 class _FakeLocation extends LocationPermissionService {
-  _FakeLocation(this.state);
+  _FakeLocation(this.state, {this.fails = false});
 
   final LocationPermissionState state;
+  final bool fails;
   int requests = 0;
 
   @override
   Future<LocationPermissionState> status() async => state;
 
   @override
-  Future<void> request() async => requests++;
+  Future<void> request() async {
+    requests++;
+    if (fails) {
+      throw Exception('no answer');
+    }
+  }
 }
