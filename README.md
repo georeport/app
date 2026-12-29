@@ -140,11 +140,12 @@ way round: uninstall it first, after sending what is in the outbox.
 
 ### App Store
 
-There is no iOS release yet. `ITSAppUsesNonExemptEncryption` in
+The app is not in the App Store yet. `ITSAppUsesNonExemptEncryption` in
 `ios/Runner/Info.plist` answers Apple's question about encryption: the app
-uses standard https only, through the library that Flutter brings along, and
-its source is public. The answer is meant for an app that is not offered in
-France. Before adding France, also for TestFlight, file a
+uses only standard encryption (https, through the library that Flutter brings
+along or through iOS, and the iOS Keychain), and its source is public. The
+answer is meant for an app that is not offered in France. Before adding
+France, and to be safe also before testers there use TestFlight, file a
 [French encryption declaration](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption/)
 and check the answer again. Check it too when the app gets encryption of its
 own or parts whose source is not public.
