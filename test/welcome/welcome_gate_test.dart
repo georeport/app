@@ -66,7 +66,7 @@ void main() {
 
     expect(store.version, currentTermsVersion);
     expect(app, findsNothing);
-    expect(find.text('Use your location?'), findsOneWidget);
+    expect(find.text('How your location is used'), findsOneWidget);
   });
 
   testWidgets('the location step has one button, which asks the system', (
