@@ -97,8 +97,9 @@
 	</dict>
 	<!-- Apple's question about encryption. The app has only standard
 	     encryption: https, through the library that Flutter brings along or
-	     through iOS, and the iOS Keychain. Its source is public. NO holds only while the app is not offered in France: there,
-	     Apple asks for a French declaration first. -->
+	     through iOS, and the iOS Keychain. Its source is public. NO holds
+	     only while the app is not offered in France: there, Apple asks for a
+	     French declaration first. -->
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>
