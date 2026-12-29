@@ -34,11 +34,12 @@ The app is a client of the `redmine_gtt_sync` plugin, which builds on
 - The sign-in page opens in Apple's sign-in window on iOS and in the browser on
   Android. The app never sees the password.
 - Credentials are kept in the secure storage of the platform.
-- Reports, caches and credentials are kept out of backups and do not move to a
-  new phone. On Android the backup rules of the app do this. On iOS the files
-  are in one folder that is marked for it, and the credentials are bound to the
-  device. The mark is a request to iOS, not a guarantee. Settings can be in an
-  iOS backup.
+- Reports, caches and credentials are kept out of backups. On Android the
+  backup rules of the app do this, also for the transfer to a new phone. On iOS
+  the files are in one folder that is marked for it, and the credentials are
+  bound to the device. The mark is a request to iOS, not a guarantee, and it is
+  not known whether a direct transfer to a new phone respects it. Settings can
+  be in an iOS backup.
 - iOS keeps credentials when the app is deleted. The app deletes them at its
   first start after a new installation.
 - The app can hold connections to several servers. Every issue carries its

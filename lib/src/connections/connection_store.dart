@@ -1,7 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import 'connection.dart';
@@ -41,9 +39,7 @@ class SecureSecretStore implements SecretStore {
     try {
       await _ready?.call();
       return await action();
-    } on PlatformException catch (error) {
-      throw SecretStoreException('$error');
-    } on FileSystemException catch (error) {
+    } on Exception catch (error) {
       throw SecretStoreException('$error');
     }
   }
