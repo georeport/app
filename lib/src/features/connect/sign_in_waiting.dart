@@ -53,6 +53,8 @@ class _WaitingState extends State<_Waiting> {
         child: Column(
           children: [
             Semantics(
+              // On its own, or a card around it is read out as a whole.
+              container: true,
               liveRegion: true,
               child: Text(
                 l10n.connectSignInWaiting,

@@ -78,12 +78,14 @@ class BrowserSignInPage implements SignInPage {
     // and the page of an attempt that was cancelled is still open in the
     // browser and can answer late.
     final subscription = _callbackLinks().listen((uri) {
-      final matches =
-          uri.scheme == redirectUri.scheme &&
-          uri.host == redirectUri.host &&
-          uri.path == redirectUri.path &&
-          uri.queryParameters['state'] == state;
-      if (matches && !answer.isCompleted) {
+      if (uri.scheme != redirectUri.scheme ||
+          uri.host != redirectUri.host ||
+          uri.path != redirectUri.path) {
+        return;
+      }
+      if (uri.queryParameters['state'] != state) {
+        debugPrint('Ignored a sign-in answer that is not for this attempt.');
+      } else if (!answer.isCompleted) {
         answer.complete(uri);
       }
     });

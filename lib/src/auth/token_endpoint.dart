@@ -3,7 +3,8 @@ import 'package:dio/dio.dart';
 import '../api/transport.dart';
 import 'oauth_tokens.dart';
 
-/// Why a sign-in on the server's page did not work, as far as the user can act on it.
+/// Why a sign-in on the server's page did not work, as far as the user can
+/// act on it.
 enum SignInProblem {
   notOffered,
   notOpened,

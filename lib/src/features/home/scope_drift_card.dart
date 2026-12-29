@@ -87,6 +87,8 @@ class ScopeDriftCard extends ConsumerWidget {
   }
 
   Future<void> _dismiss(WidgetRef ref) async {
+    // The card goes away, and with it the button to cancel.
+    ref.read(oauthFlowProvider).cancel();
     final active = ref.read(connectionManagerProvider).value?.active;
     if (active == null) {
       return;
