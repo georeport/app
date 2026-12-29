@@ -19,6 +19,7 @@
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		4A11B0C4D2026122900A0002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 4A11B0C4D2026122900A0001 /* PrivacyInfo.xcprivacy */; };
 		4A11B0C4D2026122900A0004 /* SignInWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11B0C4D2026122900A0003 /* SignInWindow.swift */; };
+		4A11B0C4D2026122900A0006 /* BackupExclusion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A11B0C4D2026122900A0005 /* BackupExclusion.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -66,6 +67,7 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		4A11B0C4D2026122900A0001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		4A11B0C4D2026122900A0003 /* SignInWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInWindow.swift; sourceTree = "<group>"; };
+		4A11B0C4D2026122900A0005 /* BackupExclusion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupExclusion.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -133,6 +135,7 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */,
 				4A11B0C4D2026122900A0003 /* SignInWindow.swift */,
+				4A11B0C4D2026122900A0005 /* BackupExclusion.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -298,6 +301,7 @@
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 				7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */,
 				4A11B0C4D2026122900A0004 /* SignInWindow.swift in Sources */,
+				4A11B0C4D2026122900A0006 /* BackupExclusion.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
