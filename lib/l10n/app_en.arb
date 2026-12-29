@@ -67,6 +67,7 @@
     }
   },
   "connectSignInButton": "Sign in with your account",
+  "connectSignInWaiting": "Finish signing in on the page that opened.",
   "connectUseApiKeyInstead": "Use an API key instead",
   "connectSavedInstances": "Saved servers",
   "connectAddInstance": "Add another server",

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:georeport/src/auth/oauth_config.dart';
 import 'package:georeport/src/auth/oauth_flow.dart';
 import 'package:georeport/src/auth/oauth_tokens.dart';
+import 'package:georeport/src/auth/sign_in_page.dart';
 import 'package:georeport/src/auth/token_endpoint.dart';
 
 import '../helpers/scripted_adapter.dart';
@@ -40,18 +41,20 @@ void main() {
       ..httpClientAdapter = adapter ?? ScriptedAdapter(tokenReplies);
     final flow = OAuthFlow(
       dio: dio,
-      callbackLinks: () => callbacks.stream,
-      openUrl: (uri) async {
-        opened.add(uri);
-        if (!canOpen) {
-          return false;
-        }
-        final reply = respond(uri);
-        if (reply != null) {
-          callbacks.add(reply);
-        }
-        return true;
-      },
+      page: BrowserSignInPage(
+        callbackLinks: () => callbacks.stream,
+        openUrl: (uri) async {
+          opened.add(uri);
+          if (!canOpen) {
+            return false;
+          }
+          final reply = respond(uri);
+          if (reply != null) {
+            callbacks.add(reply);
+          }
+          return true;
+        },
+      ),
     );
     return (result: flow.authorize(_config, timeout: timeout), opened: opened);
   }
@@ -99,12 +102,14 @@ void main() {
               'expires_in': 3600,
             }),
           ]),
-        callbackLinks: () => callbacks.stream,
-        openUrl: (uri) async {
-          opened.add(uri);
-          callbacks.add(callbackFor(uri));
-          return true;
-        },
+        page: BrowserSignInPage(
+          callbackLinks: () => callbacks.stream,
+          openUrl: (uri) async {
+            opened.add(uri);
+            callbacks.add(callbackFor(uri));
+            return true;
+          },
+        ),
       );
       const config = OAuthConfig(
         authorizeUrl:
@@ -318,16 +323,18 @@ void main() {
               'expires_in': 3600,
             }),
           ]),
-        callbackLinks: () => callbacks.stream,
-        openUrl: (uri) async {
-          callbacks
-            // Right scheme, wrong host and path.
-            ..add(Uri.parse('georeport://share/photo?id=1'))
-            // Right path, wrong scheme.
-            ..add(Uri.parse('https://example.org/oauth/callback?code=x'))
-            ..add(callbackFor(uri));
-          return true;
-        },
+        page: BrowserSignInPage(
+          callbackLinks: () => callbacks.stream,
+          openUrl: (uri) async {
+            callbacks
+              // Right scheme, wrong host and path.
+              ..add(Uri.parse('georeport://share/photo?id=1'))
+              // Right path, wrong scheme.
+              ..add(Uri.parse('https://example.org/oauth/callback?code=x'))
+              ..add(callbackFor(uri));
+            return true;
+          },
+        ),
       );
 
       final tokens = await flow.authorize(_config);
@@ -413,14 +420,16 @@ void main() {
               'expires_in': 3600,
             }),
           ]),
-        callbackLinks: () => callbacks.stream,
-        openUrl: (uri) async {
-          attempt += 1;
-          if (attempt == 2) {
-            callbacks.add(callbackFor(uri));
-          }
-          return true;
-        },
+        page: BrowserSignInPage(
+          callbackLinks: () => callbacks.stream,
+          openUrl: (uri) async {
+            attempt += 1;
+            if (attempt == 2) {
+              callbacks.add(callbackFor(uri));
+            }
+            return true;
+          },
+        ),
       );
 
       await expectLater(

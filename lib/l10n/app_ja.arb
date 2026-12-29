@@ -33,6 +33,7 @@
   "connectContinueButton": "次へ",
   "connectServerSummary": "Redmine {version}（GTT Sync 対応）",
   "connectSignInButton": "アカウントでサインイン",
+  "connectSignInWaiting": "開いたページでサインインを完了してください。",
   "connectUseApiKeyInstead": "API キーを使う",
   "connectSavedInstances": "保存済みのサーバー",
   "connectAddInstance": "別のサーバーを追加",

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
+import '../../auth/token_endpoint.dart';
 import '../../connections/connection_manager.dart';
 import '../../connections/scope_drift.dart';
 import '../../widgets/error_text.dart';
@@ -113,6 +114,9 @@ class ScopeDriftCard extends ConsumerWidget {
       // The browser flow failed or was abandoned; nothing was changed.
       // ignore: avoid_catches_without_on_clauses
     } catch (error) {
+      if (isSignInCancelled(error)) {
+        return;
+      }
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.connectFailed(errorText(l10n, error)))),
       );

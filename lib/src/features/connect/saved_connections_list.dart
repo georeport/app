@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../api/transport.dart';
+import '../../auth/token_endpoint.dart';
 import '../../capture/queue/upload_queue.dart';
 import '../../connections/connection.dart';
 import '../../connections/connection_manager.dart';
@@ -161,6 +162,9 @@ class _ConnectionTile extends ConsumerWidget {
       // The browser flow or the key validation failed; nothing was changed.
       // ignore: avoid_catches_without_on_clauses
     } catch (error) {
+      if (isSignInCancelled(error)) {
+        return;
+      }
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.connectFailed(errorText(l10n, error)))),
       );

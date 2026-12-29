@@ -10,6 +10,9 @@ enum SignInProblem {
   timedOut,
   declined,
 
+  /// Closed or cancelled by the user, who needs no message about it.
+  cancelled,
+
   /// The server says itself what is wrong, in the message.
   saidByServer,
 
@@ -30,6 +33,10 @@ class OAuthFlowException implements Exception {
   @override
   String toString() => message;
 }
+
+/// Whether [error] only says that the user gave up signing in.
+bool isSignInCancelled(Object error) =>
+    error is OAuthFlowException && error.problem == SignInProblem.cancelled;
 
 /// The token endpoint answered with something that holds no tokens.
 class UnusableTokenAnswerException extends OAuthFlowException {
