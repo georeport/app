@@ -20,6 +20,23 @@ class LocationStep extends ConsumerStatefulWidget {
 
 class _LocationStepState extends ConsumerState<LocationStep> {
   var _asking = false;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Android can cancel the question without an answer, and the request then
+    // never completes. Back in the app, the button has to work again.
+    _lifecycle = AppLifecycleListener(
+      onResume: () => setState(() => _asking = false),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   Future<void> _continue() async {
     setState(() => _asking = true);
