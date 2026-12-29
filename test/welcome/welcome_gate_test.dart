@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:georeport/l10n/generated/app_localizations.dart';
@@ -66,30 +68,61 @@ void main() {
 
     expect(store.version, currentTermsVersion);
     expect(app, findsNothing);
-    expect(find.text('Use your location?'), findsOneWidget);
+    expect(find.text('How your location is used'), findsOneWidget);
   });
 
-  testWidgets('"Not now" opens the app without asking the system', (
+  testWidgets('the location step has one button, which asks the system', (
     tester,
   ) async {
     await pump(tester, FakeTermsStore());
     await tester.tap(accept);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Not now'));
-    await tester.pumpAndSettle();
-
-    expect(app, findsOneWidget);
+    expect(find.bySubtype<ButtonStyleButton>(), findsOneWidget);
     expect(location.requests, 0);
-  });
 
-  testWidgets('"Allow" asks the system once and opens the app', (tester) async {
-    await pump(tester, FakeTermsStore());
-    await tester.tap(accept);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Allow'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     expect(location.requests, 1);
+    expect(app, findsOneWidget);
+  });
+
+  testWidgets('a failing system question does not block the app', (
+    tester,
+  ) async {
+    location = _FakeLocation(LocationPermissionState.askable, fails: true);
+    await pump(tester, FakeTermsStore());
+    await tester.tap(accept);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(location.requests, 1);
+    expect(app, findsOneWidget);
+  });
+
+  testWidgets('a question that is never answered can be asked again', (
+    tester,
+  ) async {
+    location = _FakeLocation(LocationPermissionState.askable, hangs: true);
+    await pump(tester, FakeTermsStore());
+    await tester.tap(accept);
+    await tester.pumpAndSettle();
+    final button = find.widgetWithText(FilledButton, 'Continue');
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(button).enabled, isFalse);
+
+    // The system's question covers the app, then goes away.
+    tester.binding
+      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    location.hangs = false;
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+
+    expect(location.requests, 2);
     expect(app, findsOneWidget);
   });
 
@@ -148,14 +181,24 @@ void main() {
 }
 
 class _FakeLocation extends LocationPermissionService {
-  _FakeLocation(this.state);
+  _FakeLocation(this.state, {this.fails = false, this.hangs = false});
 
   final LocationPermissionState state;
+  final bool fails;
+  bool hangs;
   int requests = 0;
 
   @override
   Future<LocationPermissionState> status() async => state;
 
   @override
-  Future<void> request() async => requests++;
+  Future<void> request() async {
+    requests++;
+    if (hangs) {
+      await Completer<void>().future;
+    }
+    if (fails) {
+      throw Exception('no answer');
+    }
+  }
 }

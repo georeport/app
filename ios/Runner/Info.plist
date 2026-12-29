@@ -18,7 +18,7 @@
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Photos you pick are attached to the issue you are reporting.</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>Your location suggests where the issue you are reporting is.</string>
+		<string>Your location suggests where the issue you are reporting is. If you turn on location sharing, people allowed to see team locations can also see where you are.</string>
 		<!-- The OAuth callback is consumed by app_links; Flutter's built-in
 		     deep-link navigation would also route it and land the router on
 		     an unknown georeport:// location. -->
@@ -83,13 +83,6 @@
 		<key>UISupportedInterfaceOrientations</key>
 		<array>
 			<string>UIInterfaceOrientationPortrait</string>
-			<string>UIInterfaceOrientationLandscapeLeft</string>
-			<string>UIInterfaceOrientationLandscapeRight</string>
-		</array>
-		<key>UISupportedInterfaceOrientations~ipad</key>
-		<array>
-			<string>UIInterfaceOrientationPortrait</string>
-			<string>UIInterfaceOrientationPortraitUpsideDown</string>
 			<string>UIInterfaceOrientationLandscapeLeft</string>
 			<string>UIInterfaceOrientationLandscapeRight</string>
 		</array>
