@@ -31,6 +31,8 @@ The app is a client of the `redmine_gtt_sync` plugin, which builds on
 
 - OAuth 2 (authorization code with PKCE) is the default: the user enters only
   the address of the server. An API key is the fallback.
+- The sign-in page opens in Apple's sign-in window on iOS and in the browser on
+  Android. The app never sees the password.
 - Credentials are kept in the secure storage of the platform.
 - The app can hold connections to several servers. Every issue carries its
   canonical URL, so links stay unambiguous.

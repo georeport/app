@@ -130,8 +130,8 @@ class ConnectionManager extends AsyncNotifier<ConnectionsState> {
     await _add(connection, () => _sessions.storeApiKey(connection.id, apiKey));
   }
 
-  /// Runs the browser sign-in against an instance advertising a mobile OAuth
-  /// application, then saves the connection with its tokens.
+  /// Runs the sign-in on the server's page against an instance advertising a
+  /// mobile OAuth application, then saves the connection with its tokens.
   Future<void> connectWithOAuth({
     required String baseUrl,
     required Capabilities capabilities,
@@ -193,9 +193,9 @@ class ConnectionManager extends AsyncNotifier<ConnectionsState> {
     });
   }
 
-  /// Re-runs the browser sign-in for a saved OAuth connection whose session
-  /// died (revoked token, expired refresh token), writing the new tokens
-  /// under the existing connection id so its identity survives.
+  /// Re-runs the sign-in on the server's page for a saved OAuth connection
+  /// whose session died (revoked token, expired refresh token), writing the
+  /// new tokens under the existing connection id so its identity survives.
   ///
   /// With [newAddress] the connection moves there, with its unsent reports.
   Future<void> reauthenticateOAuth(

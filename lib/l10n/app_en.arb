@@ -67,6 +67,7 @@
     }
   },
   "connectSignInButton": "Sign in with your account",
+  "connectSignInWaiting": "Finish signing in on the page that opened.",
   "connectUseApiKeyInstead": "Use an API key instead",
   "connectSavedInstances": "Saved servers",
   "connectAddInstance": "Add another server",
@@ -266,7 +267,7 @@
   "errorNotConnected": "The app is not connected to a server. Connect or sign in again.",
   "errorStorage": "This device could not read or save the data. It may be out of storage. Try again.",
   "errorSignInNotOffered": "This server does not offer signing in from the app. Use an API key, or ask the person who runs the server.",
-  "errorSignInNotOpened": "The sign-in page could not be opened. Check that a browser is installed on this device.",
+  "errorSignInNotOpened": "The sign-in page could not be opened. Try again. If that does not help, check the browser on this device.",
   "errorSignInTimedOut": "The sign-in took too long. Try again.",
   "errorSignInDeclined": "The access was declined on the sign-in page. To use the app, sign in again and allow it.",
   "errorSignInIncomplete": "The sign-in was not completed. Try again.",

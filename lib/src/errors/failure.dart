@@ -102,6 +102,7 @@ class Failure {
           FailureKind.server,
           text: message,
         ),
+        SignInProblem.cancelled ||
         SignInProblem.incomplete => const Failure(FailureKind.signInIncomplete),
       },
       CredentialsRefusedError() => const Failure(FailureKind.notSignedIn),

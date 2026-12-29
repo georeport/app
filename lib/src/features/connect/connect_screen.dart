@@ -12,6 +12,7 @@ import '../../api/models/capabilities.dart';
 import '../../api/transport.dart';
 import '../../auth/oauth_config.dart';
 import '../../auth/oauth_flow.dart';
+import '../../auth/token_endpoint.dart';
 import '../../brand/brand_logo.dart';
 import '../../brand/contours.dart';
 import '../../brand/georeport_colors.dart';
@@ -21,10 +22,11 @@ import '../../connections/http_allowed_provider.dart';
 import '../../nav/privacy_policy.dart';
 import '../../widgets/error_text.dart';
 import 'saved_connections_list.dart';
+import 'sign_in_waiting.dart';
 import 'start_screen.dart';
 
 /// Onboarding and instance switching: probe an instance from its URL, then
-/// sign in with the browser (when the instance advertises a mobile OAuth
+/// sign in on its own page (when the instance advertises a mobile OAuth
 /// application) or with a pasted API key. Saved instances are offered first.
 class ConnectScreen extends ConsumerStatefulWidget {
   const ConnectScreen({super.key});
@@ -45,7 +47,7 @@ class ConnectScreen extends ConsumerStatefulWidget {
   /// bundle) at up to 30s of receive time each, plus the secret write.
   static const apiKeyConnectTimeout = Duration(minutes: 3);
 
-  /// The browser sign-in waits on a person, and [OAuthFlow.browserTimeout]
+  /// The sign-in page waits on a person, and [OAuthFlow.browserTimeout]
   /// already bounds that with a message about sign-in specifically. This is
   /// only a backstop for a stall elsewhere in the step, so it must stay above
   /// that inner bound and should never be the one to fire.
@@ -104,7 +106,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
       // user on an idle-looking screen.
       // ignore: avoid_catches_without_on_clauses
     } catch (error) {
-      if (mounted) {
+      if (mounted && !isSignInCancelled(error)) {
         setState(() => _error = failureMessage(error));
       }
     } finally {
@@ -279,6 +281,7 @@ class _ConnectScreenState extends ConsumerState<ConnectScreen> {
           const SizedBox(height: 12),
         ],
         _buildInstanceForm(l10n),
+        const SignInWaiting(),
         if (_error case final String error) ...[
           const SizedBox(height: 16),
           Text(error, style: TextStyle(color: theme.colorScheme.error)),

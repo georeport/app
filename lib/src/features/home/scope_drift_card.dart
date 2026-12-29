@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
+import '../../auth/token_endpoint.dart';
 import '../../connections/connection_manager.dart';
 import '../../connections/scope_drift.dart';
 import '../../widgets/error_text.dart';
+import '../connect/sign_in_waiting.dart';
 
 /// The scopes to invite a re-authorization for: the active session's drift,
 /// unless the user already declined this exact advertised set. Empty hides
@@ -77,6 +79,7 @@ class ScopeDriftCard extends ConsumerWidget {
                 ),
               ],
             ),
+            const SignInWaiting(),
           ],
         ),
       ),
@@ -84,6 +87,8 @@ class ScopeDriftCard extends ConsumerWidget {
   }
 
   Future<void> _dismiss(WidgetRef ref) async {
+    // The card goes away, and with it the button to cancel.
+    ref.read(oauthFlowProvider).cancel();
     final active = ref.read(connectionManagerProvider).value?.active;
     if (active == null) {
       return;
@@ -110,9 +115,12 @@ class ScopeDriftCard extends ConsumerWidget {
       await ref
           .read(connectionManagerProvider.notifier)
           .reauthenticateOAuth(active.connection.id);
-      // The browser flow failed or was abandoned; nothing was changed.
+      // The sign-in failed; nothing was changed.
       // ignore: avoid_catches_without_on_clauses
     } catch (error) {
+      if (isSignInCancelled(error)) {
+        return;
+      }
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.connectFailed(errorText(l10n, error)))),
       );

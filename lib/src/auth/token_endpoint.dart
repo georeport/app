@@ -3,17 +3,21 @@ import 'package:dio/dio.dart';
 import '../api/transport.dart';
 import 'oauth_tokens.dart';
 
-/// Why a sign-in in the browser did not work, as far as the user can act on it.
+/// Why a sign-in on the server's page did not work, as far as the user can
+/// act on it.
 enum SignInProblem {
   notOffered,
   notOpened,
   timedOut,
   declined,
 
+  /// Closed or cancelled by the user, who needs no message about it.
+  cancelled,
+
   /// The server says itself what is wrong, in the message.
   saidByServer,
 
-  /// Anything else that is wrong with the answer from the browser.
+  /// Anything else that is wrong with the answer from the page.
   incomplete,
 }
 
@@ -30,6 +34,10 @@ class OAuthFlowException implements Exception {
   @override
   String toString() => message;
 }
+
+/// Whether [error] only says that the user gave up signing in.
+bool isSignInCancelled(Object error) =>
+    error is OAuthFlowException && error.problem == SignInProblem.cancelled;
 
 /// The token endpoint answered with something that holds no tokens.
 class UnusableTokenAnswerException extends OAuthFlowException {

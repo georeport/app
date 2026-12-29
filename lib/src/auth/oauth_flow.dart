@@ -1,67 +1,46 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:app_links/app_links.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'oauth_config.dart';
 import 'oauth_tokens.dart';
 import 'pkce.dart';
+import 'sign_in_page.dart';
 import 'token_endpoint.dart';
 
-/// Opens [uri] outside the app, returning false when nothing could handle it.
+/// Runs the OAuth2 authorization-code + PKCE flow: opens the authorize URL,
+/// waits for the custom-scheme redirect back into the app, and exchanges the
+/// code at the token endpoint.
 ///
-/// A seam, so the flow's own logic (state matching, the error parameter, the
-/// timeout) can be exercised without a browser. Defaults to the system
-/// browser, which is where the grant has to happen.
-typedef UrlOpener = Future<bool> Function(Uri uri);
-
-/// The deep links arriving back into the app.
-///
-/// A function rather than a stream because it is subscribed to per attempt,
-/// matching how the underlying platform stream is consumed.
-typedef CallbackLinks = Stream<Uri> Function();
-
-/// Runs the OAuth2 authorization-code + PKCE flow: opens the system browser
-/// on the authorize URL, waits for the custom-scheme redirect back into the
-/// app, and exchanges the code at the token endpoint.
-///
-/// The grant happens in the browser on purpose: the app never sees the user's
-/// password, only the resulting tokens.
+/// The grant happens outside the app on purpose, in Apple's sign-in window or
+/// in the system browser: the app never sees the user's password, only the
+/// resulting tokens.
 class OAuthFlow {
-  OAuthFlow({
-    Dio? dio,
-    UrlOpener? openUrl,
-    CallbackLinks? callbackLinks,
-    AppLinks? appLinks,
-  }) : _dio = dio ?? tokenEndpointDio(),
-       _openUrl = openUrl ?? _openInSystemBrowser,
-       // Lazily: constructing AppLinks touches a platform channel, which a
-       // test supplying its own stream must not have to stand up.
-       _callbackLinks = callbackLinks ?? _linksFrom(appLinks);
+  OAuthFlow({Dio? dio, SignInPage? page})
+    : _dio = dio ?? tokenEndpointDio(),
+      _page =
+          page ??
+          (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
+              ? SignInWindow()
+              : BrowserSignInPage());
 
   final Dio _dio;
-  final UrlOpener _openUrl;
-  final CallbackLinks _callbackLinks;
+  final SignInPage _page;
 
-  static CallbackLinks _linksFrom(AppLinks? provided) {
-    final links = provided ?? AppLinks();
-    return () => links.uriLinkStream;
-  }
+  /// Whether the sign-in page is open and [cancel] would end the attempt.
+  ValueListenable<bool> get isWaiting => _isWaiting;
+  final _isWaiting = ValueNotifier(false);
 
-  static Future<bool> _openInSystemBrowser(Uri uri) async {
-    try {
-      return await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } on PlatformException catch (error) {
-      debugPrint('Could not open the browser: $error');
-      return false;
-    }
-  }
+  /// The latest attempt. There is one page, so a new attempt replaces it.
+  Object? _attempt;
 
-  /// How long the browser sign-in may take before the flow gives up.
+  /// Ends an attempt that waits for the sign-in page, with
+  /// [SignInProblem.cancelled].
+  void cancel() => _page.close();
+
+  /// How long the sign-in page may take before the flow gives up.
   ///
   /// This one waits on a person, not on a server, so it is far longer than
   /// any network bound. Anything wrapping [authorize] in an outer timeout has
@@ -89,39 +68,35 @@ class OAuthFlow {
       },
     );
 
-    // Subscribe before launching so a fast redirect cannot be missed, and
-    // always cancel the subscription: a timeout or a failed exchange must
-    // not leave a listener that swallows a later attempt's callback.
-    final expected = Uri.parse(config.redirectUri);
-    final completer = Completer<Uri>();
-    final subscription = _callbackLinks().listen((uri) {
-      final matches =
-          uri.scheme == expected.scheme &&
-          uri.host == expected.host &&
-          uri.path == expected.path;
-      if (matches && !completer.isCompleted) {
-        completer.complete(uri);
-      }
-    });
-
-    final Uri callback;
+    cancel();
+    final attempt = _attempt = Object();
+    _isWaiting.value = true;
+    final Uri? callback;
     try {
-      final launched = await _openUrl(authorizeUri);
-      if (!launched) {
-        throw const OAuthFlowException(
-          'Could not open the sign-in page.',
-          problem: SignInProblem.notOpened,
-        );
-      }
-      callback = await completer.future.timeout(
-        timeout,
-        onTimeout: () => throw const OAuthFlowException(
-          'Sign-in timed out.',
-          problem: SignInProblem.timedOut,
-        ),
-      );
+      callback = await _page
+          .open(authorizeUri, Uri.parse(config.redirectUri))
+          .timeout(
+            timeout,
+            onTimeout: () {
+              if (_attempt == attempt) {
+                _page.close();
+              }
+              throw const OAuthFlowException(
+                'Sign-in timed out.',
+                problem: SignInProblem.timedOut,
+              );
+            },
+          );
     } finally {
-      await subscription.cancel();
+      if (_attempt == attempt) {
+        _isWaiting.value = false;
+      }
+    }
+    if (callback == null) {
+      throw const OAuthFlowException(
+        'The sign-in page was closed.',
+        problem: SignInProblem.cancelled,
+      );
     }
     final params = callback.queryParameters;
     // First of all: without the state this is not an answer to our request,
