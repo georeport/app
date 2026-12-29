@@ -26,7 +26,7 @@ import 'sign_in_waiting.dart';
 import 'start_screen.dart';
 
 /// Onboarding and instance switching: probe an instance from its URL, then
-/// sign in with the browser (when the instance advertises a mobile OAuth
+/// sign in on its own page (when the instance advertises a mobile OAuth
 /// application) or with a pasted API key. Saved instances are offered first.
 class ConnectScreen extends ConsumerStatefulWidget {
   const ConnectScreen({super.key});
@@ -47,7 +47,7 @@ class ConnectScreen extends ConsumerStatefulWidget {
   /// bundle) at up to 30s of receive time each, plus the secret write.
   static const apiKeyConnectTimeout = Duration(minutes: 3);
 
-  /// The browser sign-in waits on a person, and [OAuthFlow.browserTimeout]
+  /// The sign-in page waits on a person, and [OAuthFlow.browserTimeout]
   /// already bounds that with a message about sign-in specifically. This is
   /// only a backstop for a stall elsewhere in the step, so it must stay above
   /// that inner bound and should never be the one to fire.

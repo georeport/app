@@ -82,8 +82,6 @@ void main() {
     expect(tester.widget<FilledButton>(signIn).enabled, isFalse);
     expect(find.text(l10n.connectSignInWaiting), findsOneWidget);
 
-    await tester.ensureVisible(find.text(l10n.cancelButton));
-    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.cancelButton));
     await tester.pumpAndSettle();
 

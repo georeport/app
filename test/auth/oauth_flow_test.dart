@@ -18,6 +18,20 @@ const _config = OAuthConfig(
   scopes: ['view_issues', 'add_issues'],
 );
 
+/// A page that hands over whatever comes, as Apple's window does.
+class _Window implements SignInPage {
+  _Window(this.respond);
+
+  final Uri? Function(Uri authorizeUri) respond;
+
+  @override
+  Future<Uri?> open(Uri authorizeUri, Uri redirectUri) async =>
+      respond(authorizeUri);
+
+  @override
+  void close() {}
+}
+
 void main() {
   /// Drives one authorize attempt: [respond] receives the authorize URL the
   /// flow opened and returns the callback link the browser sends back.
@@ -32,29 +46,32 @@ void main() {
     ],
     Duration timeout = const Duration(seconds: 5),
     bool canOpen = true,
+    bool inWindow = false,
     ScriptedAdapter? adapter,
   }) {
-    final callbacks = StreamController<Uri>();
+    final callbacks = StreamController<Uri>.broadcast();
     addTearDown(callbacks.close);
     final opened = <Uri>[];
     final dio = Dio()
       ..httpClientAdapter = adapter ?? ScriptedAdapter(tokenReplies);
     final flow = OAuthFlow(
       dio: dio,
-      page: BrowserSignInPage(
-        callbackLinks: () => callbacks.stream,
-        openUrl: (uri) async {
-          opened.add(uri);
-          if (!canOpen) {
-            return false;
-          }
-          final reply = respond(uri);
-          if (reply != null) {
-            callbacks.add(reply);
-          }
-          return true;
-        },
-      ),
+      page: inWindow
+          ? _Window(respond)
+          : BrowserSignInPage(
+              callbackLinks: () => callbacks.stream,
+              openUrl: (uri) async {
+                opened.add(uri);
+                if (!canOpen) {
+                  return false;
+                }
+                final reply = respond(uri);
+                if (reply != null) {
+                  callbacks.add(reply);
+                }
+                return true;
+              },
+            ),
     );
     return (result: flow.authorize(_config, timeout: timeout), opened: opened);
   }
@@ -168,6 +185,8 @@ void main() {
       // could hand the app a code issued for a different session.
       final adapter = ScriptedAdapter([const ScriptedReply(200)]);
       final t = run(
+        // The browser page leaves out such an answer itself.
+        inWindow: true,
         respond: (uri) => callbackFor(uri, state: 'not-the-state-we-sent'),
         adapter: adapter,
       );
@@ -265,6 +284,7 @@ void main() {
         // Any app or web page can open this address while a sign-in is waiting.
         // Its text must not appear as if the server had said it.
         final t = run(
+          inWindow: true,
           respond: (_) => Uri.parse(
             'georeport://oauth/callback?error=access_denied&state=whatever'
             '&error_description=Call+this+number',

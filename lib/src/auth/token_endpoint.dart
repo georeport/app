@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 import '../api/transport.dart';
 import 'oauth_tokens.dart';
 
-/// Why a sign-in in the browser did not work, as far as the user can act on it.
+/// Why a sign-in on the server's page did not work, as far as the user can act on it.
 enum SignInProblem {
   notOffered,
   notOpened,
@@ -16,7 +16,7 @@ enum SignInProblem {
   /// The server says itself what is wrong, in the message.
   saidByServer,
 
-  /// Anything else that is wrong with the answer from the browser.
+  /// Anything else that is wrong with the answer from the page.
   incomplete,
 }
 

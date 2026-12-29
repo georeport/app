@@ -159,7 +159,7 @@ class _ConnectionTile extends ConsumerWidget {
           newAddress: newAddress,
         );
       }
-      // The browser flow or the key validation failed; nothing was changed.
+      // The sign-in or the key validation failed; nothing was changed.
       // ignore: avoid_catches_without_on_clauses
     } catch (error) {
       if (isSignInCancelled(error)) {

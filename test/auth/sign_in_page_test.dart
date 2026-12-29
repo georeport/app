@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:georeport/src/auth/oauth_config.dart';
@@ -75,8 +76,7 @@ void main() {
     });
 
     test('may answer late without ending the next sign-in', () async {
-      // The page is still open in the browser after cancelling. Android keeps
-      // an answer that nobody waits for and hands it to the next listener.
+      // The page is still open in the browser after cancelling.
       final first = expectLater(flow.authorize(_config), _cancelled);
       await pumpEventQueue();
       flow.cancel();
@@ -86,6 +86,9 @@ void main() {
       await pumpEventQueue();
       links
         ..add(_answerTo(opened.first))
+        // Any app can open such a link.
+        ..add(Uri.parse('georeport://oauth/callback?error=no&state=other'))
+        ..add(Uri.parse('georeport://oauth/callback?code=other'))
         ..add(_answerTo(opened.last));
 
       expect((await second).accessToken, 'at-1');
@@ -130,6 +133,14 @@ void main() {
       answer((uri) async => '${_answerTo(uri)}');
       final tokens = await _flow(SignInWindow()).authorize(_config);
       expect(tokens.accessToken, 'at-1');
+    });
+
+    test('is used on iOS', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      answer((_) async => null);
+      await expectLater(OAuthFlow().authorize(_config), _cancelled);
+      expect(calls, contains('open'));
     });
 
     test('ends the sign-in when it is closed', () async {

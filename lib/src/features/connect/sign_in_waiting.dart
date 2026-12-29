@@ -11,25 +11,62 @@ class SignInWaiting extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
     final flow = ref.watch(oauthFlowProvider);
     return ValueListenableBuilder(
       valueListenable: flow.isWaiting,
-      builder: (context, isWaiting, _) => isWaiting
-          ? Padding(
-              padding: const EdgeInsets.only(top: 16),
-              child: Column(
-                children: [
-                  Text(l10n.connectSignInWaiting, textAlign: TextAlign.center),
-                  const SizedBox(height: 8),
-                  OutlinedButton(
-                    onPressed: flow.cancel,
-                    child: Text(l10n.cancelButton),
-                  ),
-                ],
+      builder: (context, isWaiting, _) =>
+          isWaiting ? _Waiting(onCancel: flow.cancel) : const SizedBox.shrink(),
+    );
+  }
+}
+
+class _Waiting extends StatefulWidget {
+  const _Waiting({required this.onCancel});
+
+  final VoidCallback onCancel;
+
+  @override
+  State<_Waiting> createState() => _WaitingState();
+}
+
+class _WaitingState extends State<_Waiting> {
+  @override
+  void initState() {
+    super.initState();
+    // Below a list of saved servers it can be outside the screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        Scrollable.ensureVisible(
+          context,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Center(
+        child: Column(
+          children: [
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                l10n.connectSignInWaiting,
+                textAlign: TextAlign.center,
               ),
-            )
-          : const SizedBox.shrink(),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: widget.onCancel,
+              child: Text(l10n.cancelButton),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

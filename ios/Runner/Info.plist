@@ -19,9 +19,9 @@
 		<string>Photos you pick are attached to the issue you are reporting.</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Your location suggests where the issue you are reporting is. If you turn on location sharing, people allowed to see team locations can also see where you are.</string>
-		<!-- The OAuth callback is consumed by app_links; Flutter's built-in
-		     deep-link navigation would also route it and land the router on
-		     an unknown georeport:// location. -->
+		<!-- A georeport:// link is an answer to a sign-in, not a place in the
+		     app: Flutter's built-in deep-link navigation would land the
+		     router on an unknown location. -->
 		<key>FlutterDeepLinkingEnabled</key>
 		<false/>
 		<key>CFBundleURLTypes</key>

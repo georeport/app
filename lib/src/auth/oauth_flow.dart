@@ -22,7 +22,7 @@ class OAuthFlow {
     : _dio = dio ?? tokenEndpointDio(),
       _page =
           page ??
-          (defaultTargetPlatform == TargetPlatform.iOS
+          (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
               ? SignInWindow()
               : BrowserSignInPage());
 
@@ -40,7 +40,7 @@ class OAuthFlow {
   /// [SignInProblem.cancelled].
   void cancel() => _page.close();
 
-  /// How long the browser sign-in may take before the flow gives up.
+  /// How long the sign-in page may take before the flow gives up.
   ///
   /// This one waits on a person, not on a server, so it is far longer than
   /// any network bound. Anything wrapping [authorize] in an outer timeout has

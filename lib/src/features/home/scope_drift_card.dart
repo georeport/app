@@ -6,6 +6,7 @@ import '../../auth/token_endpoint.dart';
 import '../../connections/connection_manager.dart';
 import '../../connections/scope_drift.dart';
 import '../../widgets/error_text.dart';
+import '../connect/sign_in_waiting.dart';
 
 /// The scopes to invite a re-authorization for: the active session's drift,
 /// unless the user already declined this exact advertised set. Empty hides
@@ -78,6 +79,7 @@ class ScopeDriftCard extends ConsumerWidget {
                 ),
               ],
             ),
+            const SignInWaiting(),
           ],
         ),
       ),
@@ -111,7 +113,7 @@ class ScopeDriftCard extends ConsumerWidget {
       await ref
           .read(connectionManagerProvider.notifier)
           .reauthenticateOAuth(active.connection.id);
-      // The browser flow failed or was abandoned; nothing was changed.
+      // The sign-in failed; nothing was changed.
       // ignore: avoid_catches_without_on_clauses
     } catch (error) {
       if (isSignInCancelled(error)) {

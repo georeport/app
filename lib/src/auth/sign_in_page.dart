@@ -66,23 +66,23 @@ class BrowserSignInPage implements SignInPage {
 
   Completer<Uri?>? _answer;
 
-  /// The `state` of the attempts before this one. The browser page stays open
-  /// after [close], and an answer from it that nobody waits for is delivered
-  /// to the next attempt. It must not end that one.
-  final _earlier = <String>{};
-
   @override
   Future<Uri?> open(Uri authorizeUri, Uri redirectUri) async {
     final answer = _answer = Completer<Uri?>();
+    final state = authorizeUri.queryParameters['state'];
     // Subscribe before launching so a fast redirect cannot be missed, and
     // always cancel the subscription: a leftover listener would swallow a
     // later attempt's callback.
+    //
+    // Only the answer to this attempt counts. Any app can open such a link,
+    // and the page of an attempt that was cancelled is still open in the
+    // browser and can answer late.
     final subscription = _callbackLinks().listen((uri) {
       final matches =
           uri.scheme == redirectUri.scheme &&
           uri.host == redirectUri.host &&
           uri.path == redirectUri.path &&
-          !_earlier.contains(uri.queryParameters['state']);
+          uri.queryParameters['state'] == state;
       if (matches && !answer.isCompleted) {
         answer.complete(uri);
       }
@@ -93,9 +93,6 @@ class BrowserSignInPage implements SignInPage {
       }
       return await answer.future;
     } finally {
-      if (authorizeUri.queryParameters['state'] case final String state) {
-        _earlier.add(state);
-      }
       await subscription.cancel();
     }
   }
