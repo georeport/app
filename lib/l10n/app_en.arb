@@ -4,7 +4,7 @@
   "@appTitle": {
     "description": "The application name, shown in the app bar and task switcher. Not translated."
   },
-  "homeTagline": "Capture and work on GTT-Redmine issues in the field.",
+  "homeTagline": "Field reports and tasks for teams that use Redmine.",
   "@homeTagline": {
     "description": "Short tagline on the connect screen."
   },
@@ -228,7 +228,7 @@
     }
   },
   "captureFieldNone": "None",
-  "captureLocationDenied": "Location permission was not granted.",
+  "captureLocationDenied": "The app is not allowed to use your location.",
   "captureLocationFailed": "Could not get your location.",
   "captureQueuedOffline": "Saved to outbox. The app will keep trying to submit it automatically.",
   "captureNotConnected": "Not connected. Sign in again to submit this report.",

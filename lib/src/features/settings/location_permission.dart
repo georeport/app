@@ -20,18 +20,34 @@ enum LocationPermissionState {
 /// Injectable wrapper over the plugin, so the section is testable and the
 /// plugin surface stays in one place.
 class LocationPermissionService {
-  Future<LocationPermissionState> status() async {
-    return switch (await Geolocator.checkPermission()) {
-      LocationPermission.always ||
-      LocationPermission.whileInUse => LocationPermissionState.granted,
-      LocationPermission.denied => LocationPermissionState.askable,
-      LocationPermission.deniedForever =>
-        LocationPermissionState.systemSettingsOnly,
-      LocationPermission.unableToDetermine => LocationPermissionState.unknown,
-    };
+  Future<LocationPermissionState> status() async =>
+      _stateOf(await Geolocator.checkPermission());
+
+  /// Asks, and returns the answer. On Android only this answer tells that the
+  /// permission is permanently denied; [status] still says it can be asked for.
+  Future<LocationPermissionState> request() async =>
+      _stateOf(await Geolocator.requestPermission());
+
+  /// The permission for something the user just chose: asks where it is still
+  /// open.
+  Future<LocationPermissionState> ensure() async {
+    try {
+      final state = await status();
+      return state == LocationPermissionState.askable ? await request() : state;
+    } on Exception {
+      return LocationPermissionState.unknown;
+    }
   }
 
-  Future<void> request() => Geolocator.requestPermission();
+  static LocationPermissionState _stateOf(LocationPermission permission) =>
+      switch (permission) {
+        LocationPermission.always ||
+        LocationPermission.whileInUse => LocationPermissionState.granted,
+        LocationPermission.denied => LocationPermissionState.askable,
+        LocationPermission.deniedForever =>
+          LocationPermissionState.systemSettingsOnly,
+        LocationPermission.unableToDetermine => LocationPermissionState.unknown,
+      };
 
   Future<void> openSystemSettings() => Geolocator.openAppSettings();
 }

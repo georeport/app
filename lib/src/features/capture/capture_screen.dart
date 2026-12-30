@@ -21,11 +21,14 @@ import '../../shell/session_guard.dart';
 import '../../widgets/error_text.dart';
 import '../../widgets/load_error.dart';
 import '../issues/issues_store.dart';
+import '../settings/location_permission.dart';
+import '../settings/location_unavailable.dart';
 import 'capture_providers.dart';
 import 'capture_steps.dart';
 import 'capture_widgets.dart';
 import 'custom_field_editor.dart';
 import 'location_picker_screen.dart';
+import 'step_messages.dart';
 import 'steps/details_step.dart';
 import 'steps/project_step.dart';
 import 'steps/review_step.dart';
@@ -46,6 +49,7 @@ class CaptureScreen extends ConsumerStatefulWidget {
 }
 
 class _CaptureScreenState extends ConsumerState<CaptureScreen> {
+  final _stepMessenger = GlobalKey<ScaffoldMessengerState>();
   final _picker = ImagePicker();
   final _subjectController = TextEditingController();
   final _descriptionController = TextEditingController();
@@ -167,9 +171,10 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
 
   Future<void> _useCurrentLocation() async {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
+    final permissions = ref.read(locationPermissionServiceProvider);
     setState(() => _locating = true);
-    final position = await currentDeviceLocation(requestPermission: true);
+    final permission = await permissions.ensure();
+    final position = await currentDeviceLocation();
     if (!mounted) {
       return;
     }
@@ -180,10 +185,9 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
         _locationSource = CaptureLocationSource.device;
       }
     });
-    if (position == null) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.captureLocationFailed)),
-      );
+    final messenger = _stepMessenger.currentState;
+    if (position == null && messenger != null) {
+      showLocationUnavailable(messenger, l10n, permissions, permission);
     }
   }
 
@@ -348,14 +352,17 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
         children: [
           CaptureStepHeader(step: _step),
           Expanded(
-            child: schemaState.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, _) => LoadError(
-                error,
-                retrying: schemaState.isLoading,
-                onRetry: () => retryProjectSchema(ref, projectId),
+            child: StepMessages(
+              messengerKey: _stepMessenger,
+              child: schemaState.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, _) => LoadError(
+                  error,
+                  retrying: schemaState.isLoading,
+                  onRetry: () => retryProjectSchema(ref, projectId),
+                ),
+                data: (schema) => _buildStep(l10n, schema, projectId, projects),
               ),
-              data: (schema) => _buildStep(l10n, schema, projectId, projects),
             ),
           ),
           if (_error != null)

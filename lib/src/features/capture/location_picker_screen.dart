@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:maplibre/maplibre.dart' hide Position;
@@ -6,22 +7,25 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../brand/georeport_colors.dart';
 import '../../map/map_style.dart';
+import '../settings/location_permission.dart';
+import '../settings/location_unavailable.dart';
 
 /// Full-screen location chooser: the pin stays centered, the map moves under
 /// it. Returns the chosen position, or null when dismissed. Confirmation
 /// unlocks only once there is a deliberate position: an initial suggestion,
 /// a pan, or a located fix; a user who never moved the world-view map cannot
 /// accidentally submit its arbitrary center.
-class LocationPickerScreen extends StatefulWidget {
+class LocationPickerScreen extends ConsumerStatefulWidget {
   const LocationPickerScreen({this.initial, super.key});
 
   final LatLng? initial;
 
   @override
-  State<LocationPickerScreen> createState() => _LocationPickerScreenState();
+  ConsumerState<LocationPickerScreen> createState() =>
+      _LocationPickerScreenState();
 }
 
-class _LocationPickerScreenState extends State<LocationPickerScreen> {
+class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
   MapController? _controller;
   bool _locating = false;
   late bool _positioned = widget.initial != null;
@@ -114,17 +118,14 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
   Future<void> _moveToCurrentLocation() async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final permissions = ref.read(locationPermissionServiceProvider);
+    var permission = LocationPermissionState.unknown;
     setState(() => _locating = true);
     try {
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        messenger.showSnackBar(
-          SnackBar(content: Text(l10n.captureLocationDenied)),
-        );
+      permission = await permissions.ensure();
+      if (permission == LocationPermissionState.askable ||
+          permission == LocationPermissionState.systemSettingsOnly) {
+        showLocationUnavailable(messenger, l10n, permissions, permission);
         return;
       }
       final position = await Geolocator.getCurrentPosition(
@@ -140,9 +141,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
         setState(() => _positioned = true);
       }
     } on Exception {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.captureLocationFailed)),
-      );
+      showLocationUnavailable(messenger, l10n, permissions, permission);
     } finally {
       if (mounted) {
         setState(() => _locating = false);

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import 'location_permission.dart';
+import 'location_unavailable.dart';
 import 'settings_widgets.dart';
 
 /// Live status for the location permission (the one the app can query
@@ -29,8 +30,16 @@ class PermissionsSection extends ConsumerWidget {
           trailing: switch (status) {
             LocationPermissionState.askable => TextButton(
               onPressed: () async {
-                await ref.read(locationPermissionServiceProvider).request();
+                final messenger = ScaffoldMessenger.of(context);
+                final service = ref.read(locationPermissionServiceProvider);
+                final answer = await service.request();
+                if (!context.mounted) {
+                  return;
+                }
                 ref.invalidate(locationPermissionProvider);
+                if (answer == LocationPermissionState.systemSettingsOnly) {
+                  showLocationUnavailable(messenger, l10n, service, answer);
+                }
               },
               child: Text(l10n.settingsPermissionAllow),
             ),

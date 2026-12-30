@@ -30,7 +30,7 @@ void main() {
 
     expect(find.bySemanticsLabel('Georeport'), findsOneWidget);
     expect(
-      find.text('Capture and work on GTT-Redmine issues in the field.'),
+      find.text('Field reports and tasks for teams that use Redmine.'),
       findsOneWidget,
     );
     expect(find.text('Continue'), findsOneWidget);
@@ -41,7 +41,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.bySemanticsLabel('Georeport'), findsOneWidget);
-    expect(find.text('GTT-Redmine のチケットを現場から登録・処理できるアプリです。'), findsOneWidget);
+    expect(find.text('Redmine を使うチームのための、現場の報告と作業のアプリです。'), findsOneWidget);
     expect(find.text('次へ'), findsOneWidget);
   });
 
