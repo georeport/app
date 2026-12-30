@@ -21,6 +21,8 @@ import '../../shell/session_guard.dart';
 import '../../widgets/error_text.dart';
 import '../../widgets/load_error.dart';
 import '../issues/issues_store.dart';
+import '../settings/location_permission.dart';
+import '../settings/location_unavailable.dart';
 import 'capture_providers.dart';
 import 'capture_steps.dart';
 import 'capture_widgets.dart';
@@ -181,8 +183,10 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
       }
     });
     if (position == null) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.captureLocationFailed)),
+      await showLocationUnavailable(
+        messenger,
+        l10n,
+        ref.read(locationPermissionServiceProvider),
       );
     }
   }

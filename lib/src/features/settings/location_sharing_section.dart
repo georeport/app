@@ -7,6 +7,7 @@ import '../../connections/connection_manager.dart';
 import '../../location/location_sharing_preference.dart';
 import '../location/location_sharing.dart';
 import 'location_permission.dart';
+import 'location_unavailable.dart';
 import 'settings_widgets.dart';
 
 /// The opt-in for publishing your location, with the plain-language terms of
@@ -77,11 +78,13 @@ class _LocationSharingSectionState
   }
 
   Future<void> _setEnabled(String connectionId, bool value) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _applying = true);
     try {
       if (value) {
         // Ask here, where the user just chose to share: the publisher itself
-        // never prompts, so a denial simply leaves the toggle off.
+        // never prompts. A denial leaves the toggle off and says why.
         final service = ref.read(locationPermissionServiceProvider);
         if (await service.status() == LocationPermissionState.askable) {
           await service.request();
@@ -91,6 +94,7 @@ class _LocationSharingSectionState
         }
         ref.invalidate(locationPermissionProvider);
         if (await service.status() != LocationPermissionState.granted) {
+          await showLocationUnavailable(messenger, l10n, service);
           return;
         }
       }
