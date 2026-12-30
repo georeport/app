@@ -84,6 +84,20 @@ class TimerNotifications {
         }, issueId);
       },
     );
+    // Android keeps the name a channel was created with, so posting alone
+    // would leave it in the earlier language. Creating it again renames it.
+    await _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(
+          AndroidNotificationChannel(
+            _channelId,
+            channelName,
+            description: channelDescription,
+            importance: Importance.low,
+          ),
+        );
   }
 
   /// Asks for notification permission; safe to call repeatedly (the system

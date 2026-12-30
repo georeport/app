@@ -1,29 +1,28 @@
 import 'dart:async';
-import 'dart:ui';
 
-import 'package:flutter/foundation.dart';
-
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../connections/connection_manager.dart';
+import '../language/app_language.dart';
 import '../router.dart';
 import 'issue_timer.dart';
 import 'timer_notification.dart';
 import 'timers_notifier.dart';
 
-/// The device locale's strings, for notifications posted outside any
-/// widget tree; falls back to English for unsupported locales.
-AppLocalizations _l10n() {
-  try {
-    return lookupAppLocalizations(PlatformDispatcher.instance.locale);
-  } on FlutterError {
-    return lookupAppLocalizations(const Locale('en'));
-  }
-}
+/// The strings for notifications posted outside any widget tree, in the
+/// chosen language or the one the app takes from the device.
+AppLocalizations _l10n(AppLanguage language) => lookupAppLocalizations(
+  language.locale ??
+      basicLocaleListResolution(
+        WidgetsBinding.instance.platformDispatcher.locales,
+        AppLocalizations.supportedLocales,
+      ),
+);
 
 final timerNotificationsProvider = Provider<TimerNotifications>((ref) {
-  final l10n = _l10n();
+  final l10n = _l10n(ref.watch(appLanguageProvider));
   return TimerNotifications(
     pauseLabel: l10n.timerPauseTooltip,
     logLabel: l10n.timeLogButton,
@@ -67,12 +66,21 @@ Future<void> handleTimerAction(
   );
 }
 
+/// Whether this start of the app asked for the notification permission. Apart
+/// from the sync, which starts over when the language changes: that must not
+/// ask again.
+final _permissionAskedProvider = Provider<_Asked>((ref) => _Asked());
+
+class _Asked {
+  bool value = false;
+}
+
 /// Mirrors the timer state into the ongoing notification: shown while a
 /// timer runs (also right after a restart that restored one), cleared when
 /// nothing runs. Kept alive by the app root, like the share intake.
 final timerNotificationSyncProvider = Provider<void>((ref) {
   final notifications = ref.watch(timerNotificationsProvider);
-  var permissionAsked = false;
+  final permissionAsked = ref.watch(_permissionAskedProvider);
   (String?, int, DateTime?)? shown;
 
   Future<void> sync(List<IssueTimer> timers) async {
@@ -94,8 +102,8 @@ final timerNotificationSyncProvider = Provider<void>((ref) {
         handleTimerAction(ref, action, issueId, (path) => router.push(path)),
       );
     });
-    if (!permissionAsked) {
-      permissionAsked = true;
+    if (!permissionAsked.value) {
+      permissionAsked.value = true;
       // Asked when the first timer starts, per the lazy-permission rule;
       // the system prompts at most once, and a denial stays silent.
       await notifications.requestPermission();

@@ -454,6 +454,8 @@
   },
   "menuOffline": "Offline",
   "settingsTitle": "Settings",
+  "settingsLanguage": "Language",
+  "settingsLanguageDevice": "Same as the device",
   "settingsPermissionsHeading": "Permissions",
   "settingsLocationPermission": "Location",
   "settingsLocationRationale": "Your location suggests where a new report is; without it you can still pick the spot on the map.",

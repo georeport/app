@@ -7,13 +7,14 @@ import '../../capture/queue/upload_queue.dart';
 import 'about_section.dart';
 import 'capture_defaults_section.dart';
 import 'connection_section.dart';
+import 'language_section.dart';
 import 'location_sharing_section.dart';
 import 'permissions_section.dart';
 import 'settings_widgets.dart';
 
-/// What the app is allowed to do and what it remembers, in one place:
-/// permissions, the active connection, capture defaults, the outbox, and
-/// the about block. Pushed on the root navigator from the burger menu.
+/// What the app is allowed to do and what it remembers, in one place: the
+/// language, permissions, the active connection, capture defaults, the
+/// outbox, and the about block. Pushed on the root navigator from the menu.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -25,6 +26,7 @@ class SettingsScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
         children: [
+          const LanguageSection(),
           const PermissionsSection(),
           const ConnectionSection(),
           const LocationSharingSection(),

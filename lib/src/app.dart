@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'features/location/location_sharing.dart';
 import 'features/welcome/welcome_gate.dart';
+import 'language/app_language.dart';
 import 'router.dart';
 import 'share/share_intake.dart';
 import 'theme.dart';
@@ -12,7 +13,7 @@ import 'time/timer_notification_sync.dart';
 class GeoreportApp extends ConsumerWidget {
   const GeoreportApp({super.key, this.locale});
 
-  /// Forces a locale instead of following the device setting. Used in tests.
+  /// Forces a locale instead of following the language setting. Used in tests.
   final Locale? locale;
 
   @override
@@ -28,7 +29,7 @@ class GeoreportApp extends ConsumerWidget {
     ref.watch(locationSharingProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      locale: locale,
+      locale: locale ?? ref.watch(appLanguageProvider).locale,
       // The generated list carries the framework's old Material strings; the
       // widgets now come from material_ui, which has delegates of its own.
       localizationsDelegates: const [
