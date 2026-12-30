@@ -174,7 +174,7 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
     final permissions = ref.read(locationPermissionServiceProvider);
     setState(() => _locating = true);
     final permission = await permissions.ensure();
-    final position = await currentDeviceLocation();
+    final position = await currentDeviceLocation(chosenByUser: true);
     if (!mounted) {
       return;
     }
