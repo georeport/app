@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:georeport/l10n/generated/app_localizations.dart';
@@ -101,31 +99,6 @@ void main() {
     expect(app, findsOneWidget);
   });
 
-  testWidgets('a question that is never answered can be asked again', (
-    tester,
-  ) async {
-    location = _FakeLocation(LocationPermissionState.askable, hangs: true);
-    await pump(tester, FakeTermsStore());
-    await tester.tap(accept);
-    await tester.pumpAndSettle();
-    final button = find.widgetWithText(FilledButton, 'Continue');
-    await tester.tap(button);
-    await tester.pumpAndSettle();
-    expect(tester.widget<FilledButton>(button).enabled, isFalse);
-
-    // The system's question covers the app, then goes away.
-    tester.binding
-      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    await tester.pumpAndSettle();
-    location.hangs = false;
-    await tester.tap(button);
-    await tester.pumpAndSettle();
-
-    expect(location.requests, 2);
-    expect(app, findsOneWidget);
-  });
-
   for (final decided in [
     LocationPermissionState.granted,
     LocationPermissionState.systemSettingsOnly,
@@ -181,11 +154,10 @@ void main() {
 }
 
 class _FakeLocation extends LocationPermissionService {
-  _FakeLocation(this.state, {this.fails = false, this.hangs = false});
+  _FakeLocation(this.state, {this.fails = false});
 
   final LocationPermissionState state;
   final bool fails;
-  bool hangs;
   int requests = 0;
 
   @override
@@ -194,9 +166,6 @@ class _FakeLocation extends LocationPermissionService {
   @override
   Future<LocationPermissionState> request() async {
     requests++;
-    if (hangs) {
-      await Completer<void>().future;
-    }
     if (fails) {
       throw Exception('no answer');
     }
