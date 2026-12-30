@@ -274,6 +274,8 @@
   "menuLastSync": "最終同期 {time}",
   "menuOffline": "オフライン",
   "settingsTitle": "設定",
+  "settingsLanguage": "言語",
+  "settingsLanguageDevice": "端末の設定に合わせる",
   "settingsPermissionsHeading": "権限",
   "settingsLocationPermission": "位置情報",
   "settingsLocationRationale": "位置情報は新しい報告の場所の候補になります。許可しなくても地図上で場所を選べます。",

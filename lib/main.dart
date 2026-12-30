@@ -9,8 +9,9 @@ import 'src/api/https_only_sockets.dart';
 import 'src/api/transport.dart';
 import 'src/app.dart';
 import 'src/errors/retry_load.dart';
+import 'src/language/app_language.dart';
 
-void main() {
+Future<void> main() async {
   // A browser has no sockets of its own and blocks http from https pages.
   if (!httpAllowed && !kIsWeb) {
     HttpOverrides.global = HttpsOnlySockets();
@@ -24,5 +25,13 @@ void main() {
       'IBM Plex Sans JP',
     ], ofl);
   });
-  runApp(const ProviderScope(retry: retryLoad, child: GeoreportApp()));
+  WidgetsFlutterBinding.ensureInitialized();
+  final language = await AppLanguageStore().read();
+  runApp(
+    ProviderScope(
+      retry: retryLoad,
+      overrides: [initialAppLanguageProvider.overrideWithValue(language)],
+      child: const GeoreportApp(),
+    ),
+  );
 }

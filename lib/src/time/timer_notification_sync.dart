@@ -7,23 +7,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/generated/app_localizations.dart';
 import '../connections/connection_manager.dart';
+import '../language/app_language.dart';
 import '../router.dart';
 import 'issue_timer.dart';
 import 'timer_notification.dart';
 import 'timers_notifier.dart';
 
-/// The device locale's strings, for notifications posted outside any
-/// widget tree; falls back to English for unsupported locales.
-AppLocalizations _l10n() {
+/// The strings for notifications posted outside any widget tree, in the
+/// chosen language or that of the device; English for unsupported locales.
+AppLocalizations _l10n(AppLanguage language) {
   try {
-    return lookupAppLocalizations(PlatformDispatcher.instance.locale);
+    return lookupAppLocalizations(
+      language.locale ?? PlatformDispatcher.instance.locale,
+    );
   } on FlutterError {
     return lookupAppLocalizations(const Locale('en'));
   }
 }
 
 final timerNotificationsProvider = Provider<TimerNotifications>((ref) {
-  final l10n = _l10n();
+  final l10n = _l10n(ref.watch(appLanguageProvider));
   return TimerNotifications(
     pauseLabel: l10n.timerPauseTooltip,
     logLabel: l10n.timeLogButton,
