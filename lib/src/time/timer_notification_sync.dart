@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,7 +16,7 @@ import 'timers_notifier.dart';
 AppLocalizations _l10n(AppLanguage language) => lookupAppLocalizations(
   language.locale ??
       basicLocaleListResolution(
-        PlatformDispatcher.instance.locales,
+        WidgetsBinding.instance.platformDispatcher.locales,
         AppLocalizations.supportedLocales,
       ),
 );

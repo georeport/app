@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:georeport/src/language/app_language.dart';
@@ -7,6 +8,8 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 void main() {
+  final binding = TestWidgetsFlutterBinding.ensureInitialized();
+
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
@@ -34,6 +37,19 @@ void main() {
 
     await prefs.setInt('app.language', 1);
     expect(await AppLanguageStore().read(), AppLanguage.device);
+  });
+
+  test('the timer notification takes the first language of the device that '
+      'the app has', () {
+    binding.platformDispatcher.localesTestValue = const [
+      Locale('fr'),
+      Locale('ja'),
+    ];
+    addTearDown(binding.platformDispatcher.clearLocalesTestValue);
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    expect(container.read(timerNotificationsProvider).pauseLabel, 'タイマーを一時停止');
   });
 
   test('the timer notification uses the chosen language', () async {
