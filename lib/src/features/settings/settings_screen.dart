@@ -13,8 +13,8 @@ import 'permissions_section.dart';
 import 'settings_widgets.dart';
 
 /// What the app is allowed to do and what it remembers, in one place:
-/// the language, permissions, the active connection, capture defaults, the outbox, and
-/// the about block. Pushed on the root navigator from the burger menu.
+/// the language, permissions, the active connection, capture defaults, the
+/// outbox, and the about block. Pushed on the root navigator from the burger menu.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
