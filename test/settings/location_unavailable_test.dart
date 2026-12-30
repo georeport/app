@@ -5,6 +5,7 @@ import 'package:georeport/src/connections/connection_manager.dart';
 import 'package:georeport/src/features/settings/location_permission.dart';
 import 'package:georeport/src/features/settings/location_sharing_section.dart';
 import 'package:georeport/src/features/settings/location_unavailable.dart';
+import 'package:georeport/src/features/settings/permissions_section.dart';
 import 'package:georeport/src/location/location_sharing_preference.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -59,6 +60,7 @@ void main() {
               ScaffoldMessenger.of(context),
               AppLocalizations.of(context),
               permission,
+              permission.state,
             ),
             child: const Text('show'),
           ),
@@ -130,6 +132,46 @@ void main() {
       expect(settings, findsOneWidget);
     });
 
+    testWidgets('leads to the system settings after a permanent denial on '
+        'Android', (tester) async {
+      final preference = _FakePreference();
+      await pump(
+        tester,
+        const LocationSharingSection(),
+        permission: _FakePermission(
+          LocationPermissionState.askable,
+          answer: LocationPermissionState.systemSettingsOnly,
+        ),
+        preference: preference,
+      );
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      expect(preference.enabled, isFalse);
+      expect(find.text(denied), findsOneWidget);
+      expect(settings, findsOneWidget);
+    });
+
+    testWidgets('turns on when the question is answered with yes', (
+      tester,
+    ) async {
+      final preference = _FakePreference();
+      await pump(
+        tester,
+        const LocationSharingSection(),
+        permission: _FakePermission(
+          LocationPermissionState.askable,
+          answer: LocationPermissionState.granted,
+        ),
+        preference: preference,
+      );
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      expect(preference.enabled, isTrue);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
     testWidgets('turns on without a message when it is allowed', (
       tester,
     ) async {
@@ -147,19 +189,40 @@ void main() {
       expect(find.byType(SnackBar), findsNothing);
     });
   });
+
+  testWidgets('"Allow" leads to the system settings after a permanent denial '
+      'on Android', (tester) async {
+    await pump(
+      tester,
+      const PermissionsSection(),
+      permission: _FakePermission(
+        LocationPermissionState.askable,
+        answer: LocationPermissionState.systemSettingsOnly,
+      ),
+    );
+    await tester.tap(find.text('Allow'));
+    await tester.pumpAndSettle();
+
+    expect(find.text(denied), findsOneWidget);
+    expect(settings, findsOneWidget);
+  });
 }
 
 class _FakePermission extends LocationPermissionService {
-  _FakePermission(this.state);
+  _FakePermission(this.state, {this.answer});
 
   final LocationPermissionState state;
+
+  /// What asking returns. Android tells only here that the permission is
+  /// permanently denied; [status] stays askable.
+  final LocationPermissionState? answer;
   int settingsOpened = 0;
 
   @override
   Future<LocationPermissionState> status() async => state;
 
   @override
-  Future<void> request() async {}
+  Future<LocationPermissionState> request() async => answer ?? state;
 
   @override
   Future<void> openSystemSettings() async => settingsOpened++;

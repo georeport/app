@@ -1,7 +1,7 @@
 {
   "@@locale": "ja",
   "appTitle": "Georeport",
-  "homeTagline": "Redmineを使うチームのための、現場の報告と作業のアプリです。",
+  "homeTagline": "Redmine を使うチームのための、現場の報告と作業のアプリです。",
   "connectInstanceUrlLabel": "サーバーのアドレス",
   "connectApiKeyLabel": "API キー",
   "connectFieldRequired": "必須です",

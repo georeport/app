@@ -86,15 +86,13 @@ class _LocationSharingSectionState
         // Ask here, where the user just chose to share: the publisher itself
         // never prompts. A denial leaves the toggle off and says why.
         final service = ref.read(locationPermissionServiceProvider);
-        if (await service.status() == LocationPermissionState.askable) {
-          await service.request();
-        }
+        final permission = await service.ensure();
         if (!mounted) {
           return;
         }
         ref.invalidate(locationPermissionProvider);
-        if (await service.status() != LocationPermissionState.granted) {
-          await showLocationUnavailable(messenger, l10n, service);
+        if (permission != LocationPermissionState.granted) {
+          showLocationUnavailable(messenger, l10n, service, permission);
           return;
         }
       }

@@ -119,15 +119,13 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final permissions = ref.read(locationPermissionServiceProvider);
+    var permission = LocationPermissionState.unknown;
     setState(() => _locating = true);
     try {
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission == LocationPermission.denied ||
-          permission == LocationPermission.deniedForever) {
-        await showLocationUnavailable(messenger, l10n, permissions);
+      permission = await permissions.ensure();
+      if (permission == LocationPermissionState.askable ||
+          permission == LocationPermissionState.systemSettingsOnly) {
+        showLocationUnavailable(messenger, l10n, permissions, permission);
         return;
       }
       final position = await Geolocator.getCurrentPosition(
@@ -143,7 +141,7 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
         setState(() => _positioned = true);
       }
     } on Exception {
-      await showLocationUnavailable(messenger, l10n, permissions);
+      showLocationUnavailable(messenger, l10n, permissions, permission);
     } finally {
       if (mounted) {
         setState(() => _locating = false);

@@ -192,7 +192,7 @@ class _FakeLocation extends LocationPermissionService {
   Future<LocationPermissionState> status() async => state;
 
   @override
-  Future<void> request() async {
+  Future<LocationPermissionState> request() async {
     requests++;
     if (hangs) {
       await Completer<void>().future;
@@ -200,5 +200,6 @@ class _FakeLocation extends LocationPermissionService {
     if (fails) {
       throw Exception('no answer');
     }
+    return state;
   }
 }

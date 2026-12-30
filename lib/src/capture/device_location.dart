@@ -9,17 +9,13 @@ final deviceLocationProvider = Provider<Future<LatLng?> Function()>(
 );
 
 /// Fetches the device position, or null when permission is missing or no fix
-/// arrives in time. With [requestPermission] false an undecided permission is
-/// treated as unavailable, so no dialog ever interrupts the calling flow.
+/// arrives in time. Never asks for the permission, so no dialog interrupts the
+/// calling flow.
 Future<LatLng?> currentDeviceLocation({
-  bool requestPermission = false,
   Duration timeLimit = const Duration(seconds: 15),
 }) async {
   try {
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied && requestPermission) {
-      permission = await Geolocator.requestPermission();
-    }
+    final permission = await Geolocator.checkPermission();
     if (permission != LocationPermission.whileInUse &&
         permission != LocationPermission.always) {
       return null;

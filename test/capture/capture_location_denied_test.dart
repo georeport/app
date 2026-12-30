@@ -16,55 +16,69 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/fake_connection_manager.dart';
 
 void main() {
-  testWidgets('"My location" says when the app may not use the location', (
-    tester,
-  ) async {
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-      const MethodChannel('flutter.baseflow.com/geolocator'),
-      (call) async => call.method == 'checkPermission'
-          ? LocationPermission.deniedForever.index
-          : null,
-    );
-    await tester.pumpWidget(
-      ProviderScope(
-        retry: (_, _) => null,
-        overrides: [
-          connectionManagerProvider.overrideWith(
-            () => FakeConnectionManager(scriptedSession('a', []).connection),
-          ),
-          issuesProvider.overrideWith(_Issues.new),
-          lastProjectProvider.overrideWith((ref) async => null),
-          lastTrackerProvider.overrideWith((ref, id) async => null),
-          projectSchemaProvider.overrideWith(
-            (ref, id) async => const ProjectSchema(
-              trackers: [SchemaTracker(id: 1, name: 'Problem')],
-              customFields: [],
-              writable: {},
-            ),
-          ),
-        ],
-        child: const MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: CaptureScreen(),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Next'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('My location'));
-    await tester.pumpAndSettle();
+  /// What the plugin tells after a permanent denial: iOS in the check, Android
+  /// only as the answer to the question.
+  const denials = {
+    'iOS': {'checkPermission': LocationPermission.deniedForever},
+    'Android': {
+      'checkPermission': LocationPermission.denied,
+      'requestPermission': LocationPermission.deniedForever,
+    },
+  };
 
-    expect(
-      find.text('The app is not allowed to use your location.'),
-      findsOneWidget,
-    );
-    expect(
-      find.widgetWithText(SnackBarAction, 'System settings'),
-      findsOneWidget,
-    );
-  });
+  for (final MapEntry(key: platform, value: answers) in denials.entries) {
+    testWidgets('"My location" says when the app may not use the location, '
+        'on $platform', (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('flutter.baseflow.com/geolocator'),
+        (call) async => answers[call.method]?.index,
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            connectionManagerProvider.overrideWith(
+              () => FakeConnectionManager(scriptedSession('a', []).connection),
+            ),
+            issuesProvider.overrideWith(_Issues.new),
+            lastProjectProvider.overrideWith((ref) async => null),
+            lastTrackerProvider.overrideWith((ref, id) async => null),
+            projectSchemaProvider.overrideWith(
+              (ref, id) async => const ProjectSchema(
+                trackers: [SchemaTracker(id: 1, name: 'Problem')],
+                customFields: [],
+                writable: {},
+              ),
+            ),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: CaptureScreen(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('My location'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('The app is not allowed to use your location.'),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(SnackBarAction, 'System settings'),
+        findsOneWidget,
+      );
+
+      // The message does not cover the step controls.
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('Step 3 of 5'), findsOneWidget);
+    });
+  }
 }
 
 class _Issues extends IssuesNotifier {

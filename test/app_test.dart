@@ -41,7 +41,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.bySemanticsLabel('Georeport'), findsOneWidget);
-    expect(find.text('Redmineを使うチームのための、現場の報告と作業のアプリです。'), findsOneWidget);
+    expect(find.text('Redmine を使うチームのための、現場の報告と作業のアプリです。'), findsOneWidget);
     expect(find.text('次へ'), findsOneWidget);
   });
 
