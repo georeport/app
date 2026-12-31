@@ -17,6 +17,12 @@
 		<string>Photos you take document the issue you are reporting.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>Photos you pick are attached to the issue you are reporting.</string>
+		<!-- The app only ever asks for location while in use. Apple also wants this
+		     text because the map and location libraries contain the "always"
+		     request (ITMS-90683). Keep the key below as well: with it, the
+		     location library asks for "while in use". -->
+		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+		<string>Georeport uses your location only while you use the app. It suggests where the issue you are reporting is. If you turn on location sharing, people allowed to see team locations can also see where you are.</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Your location suggests where the issue you are reporting is. If you turn on location sharing, people allowed to see team locations can also see where you are.</string>
 		<!-- A georeport:// link is an answer to a sign-in, not a place in the
