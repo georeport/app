@@ -50,7 +50,7 @@ class _IssuesViewState extends ConsumerState<IssuesView> {
       children: [
         // Above the async branches: while offline the issue fetch fails,
         // and that is exactly when the outbox needs its entry point.
-        const OutboxBanner(),
+        const PageWidth(child: OutboxBanner()),
         Expanded(child: _buildIssues(context, ref, issues)),
       ],
     );

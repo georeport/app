@@ -54,4 +54,30 @@ void main() {
       );
     },
   );
+
+  testWidgets('no wider for a phone with a camera at the side', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(852, 393);
+    tester.view.padding = const FakeViewPadding(left: 59, right: 59);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: PageListView(
+            children: [
+              ListTile(
+                title: SizedBox(
+                  key: Key('row'),
+                  width: double.infinity,
+                  height: 20,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    // 66 beside the page and 16 of the row, not the 59 of the camera on top.
+    expect(tester.getTopLeft(find.byKey(const Key('row'))).dx, 82);
+  });
 }
