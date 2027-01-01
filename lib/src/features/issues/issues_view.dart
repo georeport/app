@@ -9,6 +9,7 @@ import '../../connections/connection_manager.dart';
 import '../../issues/issues_state.dart';
 import '../../map/map_style.dart';
 import '../../widgets/error_text.dart';
+import '../../widgets/page_width.dart';
 import '../home/today_providers.dart';
 import '../outbox/outbox_banner.dart';
 import 'assignee_match.dart';
@@ -49,7 +50,7 @@ class _IssuesViewState extends ConsumerState<IssuesView> {
       children: [
         // Above the async branches: while offline the issue fetch fails,
         // and that is exactly when the outbox needs its entry point.
-        const OutboxBanner(),
+        const PageWidth(child: OutboxBanner()),
         Expanded(child: _buildIssues(context, ref, issues)),
       ],
     );
@@ -91,55 +92,57 @@ class _IssuesViewState extends ConsumerState<IssuesView> {
         return Column(
           children: [
             if (currentUser != null || mapControls)
-              Padding(
-                // The map button has 4 of its own space on every side. Leaving
-                // it out here gives the filter labels room for one line.
-                padding: EdgeInsets.fromLTRB(16, 8, mapControls ? 12 : 16, 4),
-                child: Row(
-                  children: [
-                    if (currentUser != null)
-                      Expanded(
-                        child: SegmentedButton<MyWorkFilter>(
-                          segments: [
-                            ButtonSegment(
-                              value: MyWorkFilter.today,
-                              label: Text(l10n.myWorkFilterToday),
-                              icon: const Icon(Icons.today),
-                            ),
-                            ButtonSegment(
-                              value: MyWorkFilter.mine,
-                              label: Text(l10n.myWorkFilterMine),
-                              icon: const Icon(Icons.person),
-                            ),
-                            ButtonSegment(
-                              value: MyWorkFilter.all,
-                              label: Text(l10n.myWorkFilterAll),
-                              icon: const Icon(Icons.group),
-                            ),
-                          ],
-                          selected: {filter},
-                          onSelectionChanged: (selection) => ref
-                              .read(myWorkFilterProvider.notifier)
-                              .select(selection.single),
-                        ),
-                      )
-                    else
-                      const Spacer(),
-                    if (mapControls) ...[
-                      const SizedBox(width: 4),
-                      IconButton.outlined(
-                        icon: const Icon(Icons.tune),
-                        tooltip: l10n.mapControlsTooltip,
-                        onPressed: _mapController == null
-                            ? null
-                            : () => showMapControlsSheet(
-                                context,
-                                controller: _mapController!,
-                                styleUrl: mapStyleUrl,
+              PageWidth(
+                child: Padding(
+                  // The map button has 4 of its own space on every side. Leaving
+                  // it out here gives the filter labels room for one line.
+                  padding: EdgeInsets.fromLTRB(16, 8, mapControls ? 12 : 16, 4),
+                  child: Row(
+                    children: [
+                      if (currentUser != null)
+                        Expanded(
+                          child: SegmentedButton<MyWorkFilter>(
+                            segments: [
+                              ButtonSegment(
+                                value: MyWorkFilter.today,
+                                label: Text(l10n.myWorkFilterToday),
+                                icon: const Icon(Icons.today),
                               ),
-                      ),
+                              ButtonSegment(
+                                value: MyWorkFilter.mine,
+                                label: Text(l10n.myWorkFilterMine),
+                                icon: const Icon(Icons.person),
+                              ),
+                              ButtonSegment(
+                                value: MyWorkFilter.all,
+                                label: Text(l10n.myWorkFilterAll),
+                                icon: const Icon(Icons.group),
+                              ),
+                            ],
+                            selected: {filter},
+                            onSelectionChanged: (selection) => ref
+                                .read(myWorkFilterProvider.notifier)
+                                .select(selection.single),
+                          ),
+                        )
+                      else
+                        const Spacer(),
+                      if (mapControls) ...[
+                        const SizedBox(width: 4),
+                        IconButton.outlined(
+                          icon: const Icon(Icons.tune),
+                          tooltip: l10n.mapControlsTooltip,
+                          onPressed: _mapController == null
+                              ? null
+                              : () => showMapControlsSheet(
+                                  context,
+                                  controller: _mapController!,
+                                  styleUrl: mapStyleUrl,
+                                ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             Expanded(

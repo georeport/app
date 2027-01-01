@@ -9,6 +9,7 @@ import '../../../api/models/issue_document.dart';
 import '../../../api/models/project_schema.dart';
 import '../../../widgets/error_text.dart';
 import '../../../widgets/load_error.dart';
+import '../../../widgets/page_width.dart';
 import '../../capture/capture_providers.dart';
 import '../../capture/custom_field_editor.dart';
 import '../../capture/location_picker_screen.dart';
@@ -176,7 +177,7 @@ class _EditIssueScreenState extends ConsumerState<EditIssueScreen> {
       widget.issue.assignedTo,
     );
     final customFields = schema.fieldsForTracker(widget.issue.tracker.id);
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.all(16),
       children: [
         if (_can('subject'))

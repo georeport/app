@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../capture/queue/upload_queue.dart';
+import '../../widgets/page_width.dart';
 import 'about_section.dart';
 import 'capture_defaults_section.dart';
 import 'connection_section.dart';
@@ -24,7 +25,7 @@ class SettingsScreen extends ConsumerWidget {
     final pending = ref.watch(activeOutboxEntriesProvider).length;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
-      body: ListView(
+      body: PageListView(
         children: [
           const LanguageSection(),
           const PermissionsSection(),

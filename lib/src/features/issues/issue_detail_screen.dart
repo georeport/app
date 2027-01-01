@@ -11,6 +11,7 @@ import '../../map/issue_style.dart';
 import '../../shell/session_guard.dart';
 import '../../time/timers_notifier.dart';
 import '../../widgets/load_error.dart';
+import '../../widgets/page_width.dart';
 import '../../widgets/rich_text_body.dart';
 import '../time/quick_log_gate.dart';
 import '../time/quick_log_sheet.dart';
@@ -225,7 +226,7 @@ class _IssueDetail extends ConsumerWidget {
       brightness: theme.brightness,
     );
 
-    return ListView(
+    return PageListView(
       padding: const EdgeInsets.all(16),
       children: [
         Text(issue.subject, style: theme.textTheme.titleLarge),

@@ -7,6 +7,7 @@ import '../../capture/queue/upload_queue.dart';
 import '../../errors/failure.dart';
 import '../../shell/session_guard.dart';
 import '../../widgets/error_text.dart';
+import '../../widgets/page_width.dart';
 
 /// Reports waiting to reach the server: their state, the last error, and
 /// manual retry/discard. The queue itself keeps working without this screen;
@@ -25,12 +26,14 @@ class OutboxScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.outboxTitle)),
       body: entries.isEmpty
           ? Center(child: Text(l10n.outboxEmpty))
-          : ListView.separated(
-              padding: const EdgeInsets.all(16),
-              itemCount: entries.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 8),
-              itemBuilder: (context, index) =>
-                  _OutboxTile(entry: entries[index]),
+          : PageWidth(
+              child: ListView.separated(
+                padding: const EdgeInsets.all(16),
+                itemCount: entries.length,
+                separatorBuilder: (context, index) => const SizedBox(height: 8),
+                itemBuilder: (context, index) =>
+                    _OutboxTile(entry: entries[index]),
+              ),
             ),
     );
   }
