@@ -20,6 +20,7 @@ import '../../media/mime.dart';
 import '../../shell/session_guard.dart';
 import '../../widgets/error_text.dart';
 import '../../widgets/load_error.dart';
+import '../../widgets/page_width.dart';
 import '../issues/issues_store.dart';
 import '../settings/location_permission.dart';
 import '../settings/location_unavailable.dart';
@@ -348,36 +349,40 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.captureTitle)),
-      body: Column(
-        children: [
-          CaptureStepHeader(step: _step),
-          Expanded(
-            child: StepMessages(
-              messengerKey: _stepMessenger,
-              child: schemaState.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, _) => LoadError(
-                  error,
-                  retrying: schemaState.isLoading,
-                  onRetry: () => retryProjectSchema(ref, projectId),
+      body: PageWidth(
+        child: Column(
+          children: [
+            CaptureStepHeader(step: _step),
+            Expanded(
+              child: StepMessages(
+                messengerKey: _stepMessenger,
+                child: schemaState.when(
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (error, _) => LoadError(
+                    error,
+                    retrying: schemaState.isLoading,
+                    onRetry: () => retryProjectSchema(ref, projectId),
+                  ),
+                  data: (schema) =>
+                      _buildStep(l10n, schema, projectId, projects),
                 ),
-                data: (schema) => _buildStep(l10n, schema, projectId, projects),
               ),
             ),
-          ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
               ),
+            schemaState.maybeWhen(
+              data: (schema) => _controls(l10n, schema, projectId),
+              orElse: () => const SizedBox.shrink(),
             ),
-          schemaState.maybeWhen(
-            data: (schema) => _controls(l10n, schema, projectId),
-            orElse: () => const SizedBox.shrink(),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

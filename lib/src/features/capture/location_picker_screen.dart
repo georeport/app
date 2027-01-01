@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/generated/app_localizations.dart';
 import '../../brand/georeport_colors.dart';
 import '../../map/map_style.dart';
+import '../../widgets/page_width.dart';
 import '../settings/location_permission.dart';
 import '../settings/location_unavailable.dart';
 
@@ -91,7 +92,11 @@ class _LocationPickerScreenState extends ConsumerState<LocationPickerScreen> {
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding:
+              const EdgeInsets.all(16) +
+              EdgeInsets.symmetric(
+                horizontal: pageMargin(MediaQuery.sizeOf(context).width),
+              ),
           child: FilledButton(
             onPressed: !ready
                 ? null
